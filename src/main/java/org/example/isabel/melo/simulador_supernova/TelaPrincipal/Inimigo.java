@@ -10,7 +10,7 @@ public class Inimigo {
     private int largura, altura;
     private boolean visivel;
 
-    private static final int VELOCIDADE = 4;
+    private static final int VELOCIDADE = 6;
 
     public Inimigo(int x, int y) {
         this.x = x;
@@ -19,7 +19,7 @@ public class Inimigo {
         load();
     }
 
-    private void load() {
+    public void load() {
         ImageIcon inimigo = new ImageIcon(
                 getClass().getResource("/org/example/isabel/melo/simulador_supernova/naveInimiga.png")
         );

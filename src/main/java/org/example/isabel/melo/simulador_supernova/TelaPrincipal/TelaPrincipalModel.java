@@ -1,6 +1,6 @@
 package org.example.isabel.melo.simulador_supernova.TelaPrincipal;
 
-import org.example.isabel.melo.simulador_supernova.TelaFinal.TelaFinalController;
+import org.example.isabel.melo.simulador_supernova.TelaFinal.TelaFinalFrame;
 
 import javax.swing.*;
 import java.awt.*;
@@ -16,9 +16,14 @@ public class TelaPrincipalModel extends JPanel implements ActionListener {
     private List<Inimigo> inimigos;
     private boolean emJogo;
 
+
+    private boolean telaFinalAberta = false;
+
     public TelaPrincipalModel() {
         setFocusable(true);
-        setDoubleBuffered(true);
+        requestFocusInWindow();
+
+
 
         imagemBackground = new ImageIcon(
                 getClass().getResource("/org/example/isabel/melo/simulador_supernova/PrincipalB.png")
@@ -32,14 +37,14 @@ public class TelaPrincipalModel extends JPanel implements ActionListener {
 
         emJogo = true;
 
-        timer = new Timer(16, this); // ~60 FPS
+        timer = new Timer(5, this);
         timer.start();
     }
 
     private void inicializaInimigos() {
         for (int i = 0; i < 40; i++) {
             int x = (int) (Math.random() * 8000 + 1024);
-            int y = (int) (Math.random() * 650 + 30);
+            int y = (int) (Math.random() *800 + 80);
             inimigos.add(new Inimigo(x, y));
         }
     }
@@ -47,80 +52,110 @@ public class TelaPrincipalModel extends JPanel implements ActionListener {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        Graphics2D g2 = (Graphics2D) g;
+        Graphics2D graficos = (Graphics2D) g;
 
-        g2.drawImage(imagemBackground.getImage(), 0, 0, getWidth(), getHeight(), null);
+        if (emJogo == true) {
+            graficos.drawImage(imagemBackground.getImage(), 0, 0, null);
 
-        if (emJogo) {
-            g2.drawImage(player.getImagem(), player.getX(), player.getY(), this);
+            graficos.drawImage(
+                    player.getImagem(),
+                    player.getX(),
+                    player.getY(),
+                    this
+            );
 
-            for (Tiro t : player.getTiros()) {
-                g2.drawImage(t.getImage(), t.getX(), t.getY(), this);
+            List<Tiro> tiros = player.getTiros();
+            for (int i = 0; i < tiros.size(); i++) {
+                Tiro m = tiros.get(i);
+                graficos.drawImage(m.getImage(), m.getX(), m.getY(), this);
             }
 
-            for (Inimigo in : inimigos) {
-                g2.drawImage(in.getImage(), in.getX(), in.getY(), this);
+            for (int o = 0; o < inimigos.size(); o++) {
+                Inimigo in = inimigos.get(o);
+                in.load();
+                graficos.drawImage(
+                        in.getImage(),
+                        in.getX(),
+                        in.getY(),
+                        this
+                );
             }
+
+        } else {
+
+            if (!telaFinalAberta) {
+                telaFinalAberta = true;
+
+                JFrame frameAtual = (JFrame) SwingUtilities.getWindowAncestor(this);
+                frameAtual.dispose();
+
+                new TelaFinalFrame();
+            }
+            }
+
+
         }
-    }
+
 
     @Override
     public void actionPerformed(ActionEvent e) {
 
-        if (!emJogo) {
-            timer.stop();
-            new TelaFinalController();
-            return;
-        }
-
         player.update();
 
-        // Atualiza tiros
         List<Tiro> tiros = player.getTiros();
-        for (int i = tiros.size() - 1; i >= 0; i--) {
-            Tiro t = tiros.get(i);
-            t.update();
-            if (!t.isVisivel()) {
+        for (int i = 0; i < tiros.size(); i++) {
+            Tiro m = tiros.get(i);
+
+            if (m.isVisivel()) {
+                m.update();
+            } else {
                 tiros.remove(i);
             }
         }
 
-        // Atualiza inimigos
-        for (int i = inimigos.size() - 1; i >= 0; i--) {
-            Inimigo in = inimigos.get(i);
-            in.update();
-            if (!in.isVisivel()) {
-                inimigos.remove(i);
+        for (int o = 0; o < inimigos.size(); o++) {
+            Inimigo in = inimigos.get(o);
+
+            if (in.isVisivel()) {
+                in.update();
+            } else {
+                inimigos.remove(o);
             }
         }
 
-        checarColisao();
+        checarColisoes();
         repaint();
     }
 
-    private void checarColisao() {
-        Rectangle formaNave = player.getBounds();
+    public void checarColisoes() {
 
-        // Nave x inimigo
-        for (Inimigo inimigo : inimigos) {
-            if (formaNave.intersects(inimigo.getBounds())) {
+        Rectangle formaNave = player.getBounds();
+        Rectangle formaInimigo;
+        Rectangle formaTiro;
+
+        for (int i = 0; i < inimigos.size(); i++) {
+            Inimigo tempInimigo = inimigos.get(i);
+            formaInimigo = tempInimigo.getBounds();
+
+            if (formaNave.intersects(formaInimigo)) {
                 player.setVisivel(false);
-                inimigo.setVisivel(false);
+                tempInimigo.setVisivel(false);
                 emJogo = false;
-                return;
             }
         }
 
-        // Tiro x inimigo
         List<Tiro> tiros = player.getTiros();
-        for (Tiro tiro : tiros) {
-            Rectangle formaTiro = tiro.getBounds();
+        for (int j = 0; j < tiros.size(); j++) {
+            Tiro tempTiro = tiros.get(j);
+            formaTiro = tempTiro.getBounds();
 
-            for (Inimigo inimigo : inimigos) {
-                if (formaTiro.intersects(inimigo.getBounds())) {
-                    inimigo.setVisivel(false);
-                    tiro.setVisivel(false);
-                    break;
+            for (int o = 0; o < inimigos.size(); o++) {
+                Inimigo tempInimigo = inimigos.get(o);
+                formaInimigo = tempInimigo.getBounds();
+
+                if (formaTiro.intersects(formaInimigo)) {
+                    tempInimigo.setVisivel(false);
+                    tempTiro.setVisivel(false);
                 }
             }
         }

@@ -1,10 +1,8 @@
 package org.example.isabel.melo.simulador_supernova.main;
 
-import org.example.isabel.melo.simulador_supernova.TelaPrincipal.TelaPrincipalController;
-import org.example.isabel.melo.simulador_supernova.TelaPrincipal.TelaPrincipalModel;
+import org.example.isabel.melo.simulador_supernova.TelaPrincipal.TelaPrincipalFrame;
 
 import javax.swing.*;
-import java.awt.*;
 
 public class MainFrame extends JFrame{
 
@@ -23,7 +21,7 @@ public class MainFrame extends JFrame{
     }
 
     private void entrar(){
-        new TelaPrincipalController();
+        new TelaPrincipalFrame();
         dispose();
 
     }

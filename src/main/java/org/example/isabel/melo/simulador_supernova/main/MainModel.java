@@ -9,39 +9,19 @@ public class MainModel extends JPanel {
     private Image imagem;
     private JButton button;
 
-    public Image getImagemLogo() {
-        return imagemLogo;
-    }
 
-    public void setImagemLogo(Image imagemLogo) {
-        this.imagemLogo = imagemLogo;
-    }
-
-    public Image getImagem() {
-        return imagem;
-    }
-
-    public JButton getButton() {
-        return button;
-    }
-
-    public void setImagem(Image imagem) {
-        this.imagem = imagem;
-    }
-
-    public void setButton(JButton button) {
-        this.button = button;
-    }
 
     public MainModel() {
         setLayout(new GridBagLayout());
         GridBagConstraints posicao = new GridBagConstraints();
 
-        button = new JButton("Entrar");
+
 
         ImageIcon imagemDeFundo = new ImageIcon(getClass().getResource("/org/example/isabel/melo/simulador_supernova/Main.png")
         );
         imagem = imagemDeFundo.getImage();
+        button = new JButton("Entrar");
+
 
         //personalização do botão
         button.setBackground(Color.DARK_GRAY);
@@ -64,5 +44,33 @@ public class MainModel extends JPanel {
         super.paintComponent(g);
         Graphics2D graficos = (Graphics2D) g;
         graficos.drawImage(imagem, 0, 0, getWidth(), getHeight(),  null);
+    }
+
+
+
+
+
+    public Image getImagemLogo() {
+        return imagemLogo;
+    }
+
+    public void setImagemLogo(Image imagemLogo) {
+        this.imagemLogo = imagemLogo;
+    }
+
+    public Image getImagem() {
+        return imagem;
+    }
+
+    public JButton getButton() {
+        return button;
+    }
+
+    public void setImagem(Image imagem) {
+        this.imagem = imagem;
+    }
+
+    public void setButton(JButton button) {
+        this.button = button;
     }
 }

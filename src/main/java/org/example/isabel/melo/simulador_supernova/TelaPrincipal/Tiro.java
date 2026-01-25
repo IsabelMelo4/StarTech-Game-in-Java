@@ -20,7 +20,7 @@ public class Tiro {
         load();
     }
 
-    private void load() {
+    public void load() {
         ImageIcon municao = new ImageIcon(
                 getClass().getResource("/org/example/isabel/melo/simulador_supernova/municao.png")
         );
@@ -55,6 +55,12 @@ public class Tiro {
     public int getY() {
         return y;
     }
+
+
+
+    //Cria um retangulo em volta da nave, quando o retangulo bater com o do player um
+    //vai se anular a o outro, ele vai servir para as colisoes
+
 
     public Rectangle getBounds() {
         return new Rectangle(x, y, largura, altura);
